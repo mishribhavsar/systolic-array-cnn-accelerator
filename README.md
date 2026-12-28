@@ -87,6 +87,10 @@ Output of test 6 with random signed data. Some of the results reach the 16-bit l
 
 ![Test 6](docs/images/test06_random_signed_saturation.jpg)
 
+Vivado waveform of the first 2×2 version of the array. It multiplies [1 2; 3 4] by [5 6; 7 8] and gives 19, 22, 43 and 50. This version used 16-bit inputs and its code is not in this repository.
+
+![Vivado waveform of the 2×2 array](docs/images/vivado_waveform_2x2.png)
+
 ### Fused against unfused
 
 The baseline uses the same array but writes the partial sums to SRAM and then runs the four post processing steps one after another. Both designs give bit exact output.
