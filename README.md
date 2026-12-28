@@ -13,7 +13,7 @@ An 8×8 weight stationary INT8 systolic array in Verilog for CNN inference on a 
 
 ## Architecture
 
-<img src="docs/images/architecture.png" alt="Architecture" width="420">
+<img src="docs/images/flowchart.png" alt="Flowchart" width="420">
 
 The weights are loaded first and stay inside the processing elements. The activations are skewed by one cycle per row and move from left to right while the partial sums move down. The output collector lines up the results again and sends each row through the post processing pipeline.
 
