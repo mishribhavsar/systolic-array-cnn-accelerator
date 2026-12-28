@@ -17,9 +17,7 @@ An 8×8 weight stationary INT8 systolic array in Verilog for CNN inference on a 
 
 The weights are loaded first and stay inside the processing elements. The activations are skewed by one cycle per row and move from left to right while the partial sums move down. The output collector lines up the results again and sends each row through the post processing pipeline.
 
-Each processing element does one INT8 MAC. When the activation is zero the MAC is skipped and the partial sum passes through. This is the RTL schematic of one processing element from Yosys.
-
-![RTL schematic of the processing element](docs/images/pe_rtl_schematic.png)
+Each processing element does one INT8 MAC. When the activation is zero the MAC is skipped and the partial sum passes through.
 
 | Post processing stage | Operation |
 |---|---|
