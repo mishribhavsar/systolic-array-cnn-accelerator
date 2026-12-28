@@ -130,25 +130,6 @@ The wrapper is verified in simulation. The full system has not been run on the b
 - `irq_done` is not connected to the PS and the driver polls the status register
 - The C driver sets the registers and reads the counters but has no DMA calls yet
 
-## How to run
-
-```bash
-iverilog -g2012 -s tb_systolic_nmu_wrapper -o sim.vvp rtl/*.v tb/tb_systolic_nmu_wrapper.v
-vvp sim.vvp
-
-iverilog -g2012 -s tb_ab_comparison -o ab.vvp rtl/*.v tb/tb_ab_comparison.v
-vvp ab.vvp
-
-iverilog -g2012 -s tb_axi_nmu -o axi.vvp rtl/*.v tb/tb_axi_nmu.v
-vvp axi.vvp
-```
-
-To create the Vivado project
-
-```bash
-vivado -mode batch -source vivado_create_project.tcl
-```
-
 ## Folders
 
 | Folder | Contents |
