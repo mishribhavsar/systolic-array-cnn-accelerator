@@ -26,9 +26,7 @@ Each processing element does one INT8 MAC. When the activation is zero the MAC i
 | Quantise | Right shift by 0 to 15 and saturate to 16 bits |
 | Max pool | Optional 2×2 with stride 2 |
 
-Each stage takes one cycle. The waveform shows the valid signal moving through the stages while the 8 output rows are written.
-
-![Post processing waveform](docs/images/waveform_post_processing.png)
+Each stage takes one cycle.
 
 ### Controller
 
@@ -81,6 +79,14 @@ The 26 tests cover random signed data, saturation, bias, both activations, quant
    Errors       : 0
 ```
 
+Output of test 3 with identity weights. The output has to match the activations.
+
+![Test 3](docs/images/test03_identity_weights.jpg)
+
+Output of test 6 with random signed data. Some of the results reach the 16-bit limits.
+
+![Test 6](docs/images/test06_random_signed_saturation.jpg)
+
 ### Fused against unfused
 
 The baseline uses the same array but writes the partial sums to SRAM and then runs the four post processing steps one after another. Both designs give bit exact output.
@@ -91,10 +97,6 @@ The baseline uses the same array but writes the partial sums to SRAM and then ru
 | Intermediate SRAM reads | 32 | 0 |
 | Intermediate SRAM writes | 32 | 0 |
 | Compute cycles | 23 | 23 |
-
-Both designs start together in this waveform. The cycle counter stops at 54 for the fused design and at 95 for the baseline. Signals starting with `nmu` are the fused design and `bl` is the baseline.
-
-![Fused and baseline waveform](docs/images/waveform_fused_vs_baseline.png)
 
 ## FPGA implementation
 
