@@ -1,20 +1,17 @@
 `timescale 1ns / 1ps
-// =============================================================================
-// Module:      systolic_nmu_top
-// Description: Top-level integration of the 8x8 weight-stationary systolic
-//              array with the Near-Memory Unit (NMU).
-//                config_regs -> controller_fsm
-//                near_memory_input (weight / activation BRAM) -> input skew
-//                systolic_array_core -> output_collector (de-skew)
-//                near_memory_output (bias -> act -> quantize -> pool -> out BRAM)
-//              The bias BRAM lives here and is read one row per collector
-//              valid, starting at BIAS_BASE_ADDR.
-// Note:        Bias read uses the *next* address so that bias_data_reg always
-//              matches bias_sram[bias_raddr_reg]; the pointer is reloaded during
-//              the weight-load phase, before the first result row arrives.
-//              performance_counters: total, compute-active and zero-skip
-//              cycles. Intermediate SRAM counts are tied to 0 (no such SRAM).
-// =============================================================================
+// Top level integration of the 8x8 weight stationary systolic
+// array with the Near Memory Unit (NMU).
+//   config_regs then controller_fsm
+//   near_memory_input (weight / activation BRAM) then input skew
+//   systolic_array_core then output_collector (deskew)
+//   near_memory_output (bias, act, quantize, pool, out BRAM)
+// The bias BRAM lives here and is read one row per collector
+// valid, starting at BIAS_BASE_ADDR.
+// Bias read uses the *next* address so that bias_data_reg always
+// matches bias_sram[bias_raddr_reg]; the pointer is reloaded during
+// the weight load phase, before the first result row arrives.
+// performance_counters, total, compute active and zero skip
+// cycles. Intermediate SRAM counts are tied to 0 (no such SRAM).
 module systolic_nmu_top #(
     parameter ARRAY_SIZE    = 8,
     parameter DATA_WIDTH    = 8,
@@ -45,7 +42,7 @@ module systolic_nmu_top #(
     output wire                                     output_valid,
     output wire [ADDR_WIDTH-1:0]                    output_count,
 
-    // --- Performance Counters (for A/B comparison telemetry) ---
+    // Performance Counters (for A/B comparison telemetry)
     output wire [31:0]                              perf_total_cycles,
     output wire [31:0]                              perf_sram_read_count,
     output wire [31:0]                              perf_sram_write_count,
@@ -134,7 +131,7 @@ module systolic_nmu_top #(
         .act_zero_flags(nmu_act_zero_flags)
     );
 
-    // Input skew: row i delayed by i + 1 cycles
+    // Input skew, row i delayed by i + 1 cycles
     genvar row_idx, s;
     generate
         for (row_idx = 0; row_idx < ARRAY_SIZE; row_idx = row_idx + 1) begin : gen_skew
@@ -220,8 +217,8 @@ module systolic_nmu_top #(
         .clk(clk), .rst_n(rst_n),
         .clear(start_pulse),
         .counting_enable(busy),
-        .sram_read_event(1'b0),          // NMU: no intermediate SRAM reads
-        .sram_write_event(1'b0),         // NMU: no intermediate SRAM writes
+        .sram_read_event(1'b0),          // NMU, no intermediate SRAM reads
+        .sram_write_event(1'b0),         // NMU, no intermediate SRAM writes
         .compute_active(fsm_compute_enable),
         .stall_event(1'b0),
         .zero_skip_event(|core_zero_flags & fsm_compute_enable),

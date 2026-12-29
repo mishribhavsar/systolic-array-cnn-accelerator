@@ -1,9 +1,5 @@
 `timescale 1ns / 1ps
-// ============================================================================
-// Module      : quantizer
-// Description : Converts 32-bit values to 16-bit with configurable right-shift
-//               and saturation clipping. 1-cycle latency pipeline stage.
-// ============================================================================
+// 32 to 16 bit, right shift then saturate, 1 cycle latency
 module quantizer #(
     parameter ARRAY_SIZE    = 8,
     parameter ACC_WIDTH     = 32,

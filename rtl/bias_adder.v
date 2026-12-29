@@ -1,9 +1,5 @@
 `timescale 1ns / 1ps
-// ============================================================================
-// Module      : bias_adder
-// Description : Per-element bias addition with 32-bit saturating arithmetic.
-//               1-cycle latency pipeline stage.
-// ============================================================================
+// adds a bias to each element with 32-bit saturation, 1 cycle latency
 module bias_adder #(
     parameter ARRAY_SIZE = 8,
     parameter ACC_WIDTH  = 32

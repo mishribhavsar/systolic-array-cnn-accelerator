@@ -74,11 +74,9 @@ module tb_dual_tile;
         .perf_tile1_computes(perf_tile1_computes)
     );
 
-    // Clock generator
     initial clk = 0;
     always #(CLK_PERIOD / 2) clk = ~clk;
 
-    // Helper task to write config register
     task write_cfg;
         input [CFG_ADDR_WIDTH-1:0] addr;
         input [31:0] data;
@@ -95,7 +93,6 @@ module tb_dual_tile;
     integer i, errors;
 
     initial begin
-        // Initialize signals
         rst_n         = 0;
         cfg_we        = 0;
         cfg_addr      = 0;
@@ -120,7 +117,7 @@ module tb_dual_tile;
         rst_n = 1;
         #(CLK_PERIOD * 2);
 
-        // 1. Configure dimensions and post-processing
+        // Configure dimensions and post processing
         $display("[Step 1] Configuring registers...");
         write_cfg(4'h1, 32'd4);  // M = 4
         write_cfg(4'h2, 32'd4);  // K = 4
@@ -131,7 +128,7 @@ module tb_dual_tile;
         write_cfg(4'h7, 32'd0);  // Leaky shift = 0
         write_cfg(4'h8, 32'd0);  // Bias base = 0
 
-        // 2. Load Bias values
+        // Load Bias values
         $display("[Step 2] Loading shared bias vector...");
         @(posedge clk);
         bias_we    <= 1'b1;
@@ -141,7 +138,7 @@ module tb_dual_tile;
         @(posedge clk);
         bias_we    <= 1'b0;
 
-        // 3. Load Tile 0 Weights & Activations (Matrix of 1s)
+        // Load Tile 0 Weights & Activations (Matrix of 1s)
         $display("[Step 3] Loading Tile 0 matrices...");
         ext_tile_sel <= 1'b0;
         for (i = 0; i < 4; i = i + 1) begin
@@ -155,7 +152,7 @@ module tb_dual_tile;
         ext_weight_we <= 1'b0;
         ext_act_we    <= 1'b0;
 
-        // 4. Load Tile 1 Weights & Activations (Matrix of 2s)
+        // Load Tile 1 Weights & Activations (Matrix of 2s)
         $display("[Step 4] Loading Tile 1 matrices...");
         ext_tile_sel <= 1'b1;
         for (i = 0; i < 4; i = i + 1) begin
@@ -169,11 +166,9 @@ module tb_dual_tile;
         ext_weight_we <= 1'b0;
         ext_act_we    <= 1'b0;
 
-        // 5. Start Execution
         $display("[Step 5] Triggering simultaneous dual-tile computation...");
         write_cfg(4'h0, 32'h00000001); // Start pulse
 
-        // 6. Wait for completion
         $display("[Step 6] Waiting for both tiles and shared arbiter to finish...");
         wait(done == 1'b1);
         #(CLK_PERIOD * 10);
@@ -186,7 +181,7 @@ module tb_dual_tile;
         $display("  Output Count       : %0d elements", output_count);
 
 
-        // 7. Verify Results from Shared Output SRAM
+        // Verify Results from Shared Output SRAM
         $display("[Step 7] Reading results from shared NMU output SRAM...");
         for (i = 0; i < output_count && i < 8; i = i + 1) begin
             @(posedge clk);

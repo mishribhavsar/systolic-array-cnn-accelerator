@@ -1,9 +1,5 @@
 `timescale 1ns / 1ps
-// ============================================================================
-// Module      : activation_unit
-// Description : Applies Configurable Activation Function (ReLU, Leaky ReLU).
-//               1-cycle latency pipeline stage.
-// ============================================================================
+// ReLU and Leaky ReLU, 1 cycle latency
 module activation_unit #(
     parameter ARRAY_SIZE = 8,
     parameter ACC_WIDTH  = 32

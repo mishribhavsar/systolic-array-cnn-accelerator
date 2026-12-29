@@ -100,7 +100,7 @@ module tb_ab_comparison;
     end
 
   
-    // --- Version B: NMU (Fused Pipeline) ---
+    // Version B NMU (Fused Pipeline)
     systolic_nmu_top #(
         .ARRAY_SIZE(N), .DATA_WIDTH(DW), .ACC_WIDTH(AW),
         .OUTPUT_WIDTH(OW), .SRAM_DEPTH(SRAM_DEPTH),
@@ -124,7 +124,7 @@ module tb_ab_comparison;
         .perf_zero_skip_count(nmu_perf_zero_skip)
     );
 
-    // --- Version A: Baseline (Unfused Multi-Pass) ---
+    // Version A Baseline (Unfused Multi Pass)
     systolic_baseline_top #(
         .ARRAY_SIZE(N), .DATA_WIDTH(DW), .ACC_WIDTH(AW),
         .OUTPUT_WIDTH(OW), .SRAM_DEPTH(SRAM_DEPTH),
@@ -300,7 +300,7 @@ module tb_ab_comparison;
         end
     endtask
 
-    // Compute golden model: C = W * A (simple matrix multiply)
+    // golden model C = W * A (simple matrix multiply)
     task compute_golden;
         input [1:0]  act_mode;
         input [3:0]  q_shift;
@@ -408,7 +408,6 @@ module tb_ab_comparison;
 
         apply_reset;
 
-        // Build test matrices
         for (i = 0; i < N; i = i + 1) begin
             for (j = 0; j < N; j = j + 1) begin
                 mat_W[i][j] = (i == j) ? 8'sd1 : 8'sd0;
@@ -425,14 +424,11 @@ module tb_ab_comparison;
         // Wait for BOTH to complete
         wait_for_done(2);
 
-        // Small settling delay
         repeat(10) tick;
 
-        // Check NMU outputs
         $display("  Checking NMU outputs...");
         check_outputs(0);
 
-        // Check Baseline outputs
         $display("  Checking Baseline outputs...");
         check_outputs(1);
 
@@ -444,7 +440,6 @@ module tb_ab_comparison;
             $display("  [TEST 1] FAIL (%0d errors)", err_cnt - err_at_start);
         end
 
-        // Print performance comparison
         print_perf_summary;
 
 
@@ -455,7 +450,6 @@ module tb_ab_comparison;
 
         apply_reset;
 
-        // Build test matrices with known values
         for (i = 0; i < N; i = i + 1) begin
             for (j = 0; j < N; j = j + 1) begin
                 mat_W[i][j] = ((i + j) % 5) - 2;     // -2 to +2

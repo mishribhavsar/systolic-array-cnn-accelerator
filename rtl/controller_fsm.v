@@ -1,10 +1,6 @@
 `timescale 1ns / 1ps
 
-/*
- * Module: controller_fsm
- * Description: Master Controller FSM for Systolic Array NMU.
- * 6-state FSM that orchestrates the entire systolic array NMU operation.
- */
+// main controller, 6 states
 module controller_fsm #(
     parameter ARRAY_SIZE = 8,
     parameter ADDR_WIDTH = 8
@@ -12,7 +8,6 @@ module controller_fsm #(
     input  wire                    clk,
     input  wire                    rst_n,
     
-    // Start/done
     input  wire                    start,              
     output reg                     done,               
     output reg                     busy,               
@@ -42,7 +37,7 @@ module controller_fsm #(
     // NMU buffer control
     output reg                     buffer_swap,        
     
-    // Post-processing trigger
+    // Post processing trigger
     output reg                     post_proc_enable,   
     output reg                     post_proc_valid,    
     
@@ -90,7 +85,7 @@ module controller_fsm #(
             end
             S_DRAIN: begin
                 if (cycle_cnt == (2 * ARRAY_SIZE - 2)) begin
-                    // Simplified: return to IDLE (in full implementation, handle M/N/K tile loops)
+                    // one tile per start
                     next_state = S_IDLE;
                 end
             end
@@ -119,7 +114,6 @@ module controller_fsm #(
             current_tile_n   <= 0;
             current_tile_k   <= 0;
         end else begin
-            // Defaults
             weight_load_en   <= 0;
             weight_load_done <= 0;
             act_feed_en      <= 0;

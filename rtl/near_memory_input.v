@@ -1,18 +1,15 @@
 `timescale 1ns / 1ps
 
-// =============================================================================
-// Module:      near_memory_input
-// Description: NMU input unit. Weight and activation operands in on-chip
-//              Block RAM, with zero detection on the activation row fed to
-//              the array.
+// NMU input unit. Weight and activation operands in on chip
+// Block RAM, with zero detection on the activation row fed to
+// the array.
 //
-//              - Two banks each (A/B) for weights and activations,
-//                SRAM_DEPTH x (ARRAY_SIZE*DATA_WIDTH) bits
-//              - Synchronous read, 1-cycle latency
-//              - buffer_swap toggles the active bank. Host writes and array
-//                reads both go to the active bank; controller_fsm does not
-//                pulse buffer_swap yet, so load/compute overlap is not used.
-// =============================================================================
+// Two banks each (A/B) for weights and activations,
+//   SRAM_DEPTH x (ARRAY_SIZE*DATA_WIDTH) bits
+// Synchronous read, 1-cycle latency
+// buffer_swap toggles the active bank. Host writes and array
+//   reads both go to the active bank; controller_fsm does not
+//   pulse buffer_swap yet, so load/compute overlap is not used.
 module near_memory_input #(
     parameter ARRAY_SIZE  = 8,
     parameter DATA_WIDTH  = 8,
@@ -27,7 +24,7 @@ module near_memory_input #(
     input  wire                                    compute_start,    // begin feeding data to array
     input  wire                                    buffer_swap,      // swap active/shadow buffer
 
-    // External write port — shared address and data bus
+    // External write port, shared address and data bus
     input  wire [ADDR_WIDTH-1:0]                   ext_waddr,
     input  wire [ARRAY_SIZE*DATA_WIDTH-1:0]        ext_wdata,
 
@@ -47,7 +44,7 @@ module near_memory_input #(
     output wire [ARRAY_SIZE-1:0]                   act_zero_flags
 );
 
-    reg buffer_sel; // 0: A active/B shadow, 1: B active/A shadow
+    reg buffer_sel; // 0 = A active/B shadow, 1 = B active/A shadow
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -123,11 +120,10 @@ module near_memory_input #(
         .rdata(act_out_B)
     );
 
-    // Output Muxes — read from active bank
+    // Output muxes, read from active bank
     assign weight_out_flat = buffer_sel ? weight_out_B : weight_out_A;
     assign act_out_flat    = buffer_sel ? act_out_B    : act_out_A;
 
-    // Zero detection
     genvar i;
     generate
         for (i = 0; i < ARRAY_SIZE; i = i + 1) begin : ZERO_DET

@@ -46,7 +46,7 @@ module nmu_output_shared #(
             arb_locked   <= 1'b0;
         end else begin
             if (!arb_locked) begin
-                // Find next tile with valid data (round-robin)
+                // Find next tile with valid data (round robin)
                 if (tile_result_valid[next_tile]) begin
                     current_tile <= next_tile;
                     arb_locked   <= 1'b1;

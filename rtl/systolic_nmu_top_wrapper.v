@@ -1,28 +1,25 @@
 `timescale 1ns / 1ps
 
-// =============================================================================
-// Module:      systolic_nmu_top_wrapper
-// Description: I/O pin-reduction wrapper for systolic_nmu_top.
-//              17 physical pins with default parameters:
-//              clk, rst_n, serial_in, serial_in_valid, serial_out_load,
-//              serial_out, busy, done, output_valid, output_count[7:0].
+// I/O pin reduction wrapper for systolic_nmu_top.
+// 17 physical pins with default parameters
+// clk, rst_n, serial_in, serial_in_valid, serial_out_load,
+// serial_out, busy, done, output_valid, output_count[7:0].
 //
 // SERIAL PROTOCOL
-//   Input frame  : IN_BITS bits, shifted MSB-first, one bit per clock.
+//   Input frame    IN_BITS bits, shifted MSB first, one bit per clock.
 //                  Assert serial_in_valid for ONE cycle after the last bit
 //                  (serial_in is ignored in that cycle).
-//                  Layout (MSB -> LSB):
+//                  Layout from MSB to LSB
 //                  {cfg_we, cfg_addr, cfg_wdata, cfg_raddr,
 //                   ext_waddr, ext_wdata, ext_weight_we, ext_act_we,
 //                   bias_waddr, bias_wdata, bias_we, out_raddr}
 //                  Write enables are issued as SINGLE-CYCLE strobes.
 //                  Addresses / data stay latched until the next frame.
-//   Output frame : OUT_BITS = {cfg_rdata[31:0], out_rdata}.
+//   Output frame   OUT_BITS = {cfg_rdata[31:0], out_rdata}.
 //                  Wait >= 2 clocks after the frame that set out_raddr /
 //                  cfg_raddr (registered SRAM read), pulse serial_out_load for
 //                  one cycle. serial_out shows the MSB right after that edge
 //                  and one new bit after every following edge.
-// =============================================================================
 
 module systolic_nmu_top_wrapper #(
     parameter ARRAY_SIZE     = 8,
@@ -95,7 +92,7 @@ module systolic_nmu_top_wrapper #(
         end else begin
             input_shift_reg <= {input_shift_reg[INPUT_SHIFT_BITS-2:0], serial_in};
 
-            // Strobes default low -> exactly one cycle per frame
+            // strobes default low so they last one cycle per frame
             core_cfg_we        <= 1'b0;
             core_ext_weight_we <= 1'b0;
             core_ext_act_we    <= 1'b0;
@@ -161,7 +158,7 @@ module systolic_nmu_top_wrapper #(
         .done           (done),
         .output_valid   (output_valid),
         .output_count   (output_count),
-        // Performance counters — readable via cfg_rdata at addrs 0x09-0x0E
+        // Performance counters, read through cfg_rdata at 0x09..0x0E
         .perf_total_cycles          (),
         .perf_sram_read_count       (),
         .perf_sram_write_count      (),

@@ -1,4 +1,4 @@
-# 8×8 Systolic Array CNN Accelerator
+# Systolic Array CNN Accelerator
 
 An 8×8 weight stationary INT8 systolic array in Verilog for CNN inference on a Zynq-7000 (XC7Z020). Bias, activation, quantisation and max pooling are fused into the output path so the partial sums do not go back to memory between these steps.
 
@@ -52,7 +52,7 @@ The controller does not switch the banks yet so loading and compute do not overl
 | 4 | `ACTIVATION_MODE` | 0 bypass, 1 ReLU, 2 Leaky ReLU |
 | 5 | `POOLING_ENABLE` | Enables max pooling |
 | 6 | `QUANTIZE_SHIFT` | Right shift before saturation |
-| 7 | `LEAKY_SHIFT` | Slope is 2^-shift |
+| 7 | `LEAKY_SHIFT` | Slope is 1/2^shift |
 | 8 | `BIAS_BASE_ADDR` | First bias row |
 | 9 | `PERF_TOTAL_CYCLES` | Busy cycles |
 | 10 and 11 | `PERF_SRAM_RD/WR` | Intermediate SRAM reads and writes |
@@ -126,9 +126,9 @@ The AXI wrapper has an AXI4-Lite port for control and AXI4-Stream ports for data
 
 The wrapper is verified in simulation. The full system has not been run on the board yet and these parts are still left.
 
-- The AXI DMA does not drive `tuser` so the data type has to be sent another way
-- `irq_done` is not connected to the PS and the driver polls the status register
-- The C driver sets the registers and reads the counters but has no DMA calls yet
+* The AXI DMA does not drive `tuser` so the data type has to be sent another way
+* `irq_done` is not connected to the PS and the driver polls the status register
+* The C driver sets the registers and reads the counters but has no DMA calls yet
 
 ## Folders
 
@@ -141,4 +141,4 @@ The wrapper is verified in simulation. The full system has not been run on the b
 | `vivado_bd` | Zynq block design |
 | `experimental` | Dual tile version and an AXI wrapper for the baseline. Both are unfinished |
 
-In the code NMU means near memory unit. NMU-In is the input buffers and NMU-Out is the post processing with the output buffer.
+In the code NMU means near memory unit. NMU In is the input buffers and NMU Out is the post processing with the output buffer.

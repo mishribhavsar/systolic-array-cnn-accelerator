@@ -1,10 +1,6 @@
 `timescale 1ns / 1ps
 
-// =============================================================================
-// Module:      systolic_array_core
-// Description: Array of Processing Elements with 2D connections for
-//              weight stationary matrix multiplication.
-// =============================================================================
+// grid of PEs, weights stay in place
 
 module systolic_array_core #(
     parameter ARRAY_SIZE = 8,
@@ -17,16 +13,16 @@ module systolic_array_core #(
     input  wire                                    weight_load_en,  // weight loading mode
     input  wire                                    acc_clear,       // clear accumulators for new tile
     
-    // Weight inputs - one per column, enter from top row
+    // Weight inputs, one per column from the top
     input  wire signed [ARRAY_SIZE*DATA_WIDTH-1:0]  weight_in_flat,
     
-    // Activation inputs - one per row, enter from left column (PRE-SKEWED externally)
+    // Activation inputs, one per row from the left (already skewed outside)
     input  wire signed [ARRAY_SIZE*DATA_WIDTH-1:0]  act_in_flat,
     
-    // Partial sum outputs - from bottom row of each column
+    // Partial sum outputs from the bottom row
     output wire signed [ARRAY_SIZE*ACC_WIDTH-1:0]   psum_out_flat,
     
-    // Zero flags output - per row, from leftmost column
+    // Zero flags, one per row from the left column
     output wire [ARRAY_SIZE-1:0]                    zero_flags
 );
 
@@ -49,12 +45,10 @@ module systolic_array_core #(
     generate
         for (row = 0; row < ARRAY_SIZE; row = row + 1) begin : left_bnd
             assign act_wire[row][0] = act_in_flat[(row*DATA_WIDTH) +: DATA_WIDTH];
-            // Connect to zero flags (leftmost column)
-            // Note: pe module exposes zero_detected. We'll wire it directly from the PE instance
+            // zero_detected comes from the PE instance
         end
     endgenerate
 
-    // PE Instantiation and Grid Connections
     genvar i, j;
     generate
         for (i = 0; i < ARRAY_SIZE; i = i + 1) begin : pe_row

@@ -1,9 +1,5 @@
 `timescale 1ns / 1ps
-// ============================================================================
-// Module      : near_memory_output
-// Description : NMU Output Pipeline integrating post-processing and SRAM buffer.
-//               bias -> activation -> quantize -> pool -> SRAM
-// ============================================================================
+// bias, activation, quantize, pool, output SRAM
 module near_memory_output #(
     parameter ARRAY_SIZE    = 8,
     parameter ACC_WIDTH     = 32,

@@ -94,7 +94,7 @@ module axi_nmu_wrapper #(
     wire [31:0] perf_total, perf_sram_rd, perf_sram_wr;
     wire [31:0] perf_compute, perf_stall, perf_zero_skip;
 
-    // AXI read word-address (byte addr >> 2)
+    // AXI read word address (byte addr >> 2)
     wire [4:0] axi_rd_word_addr;
     wire [4:0] axi_wr_word_addr;
     assign axi_rd_word_addr = axi_araddr[6:2];
@@ -160,7 +160,7 @@ module axi_nmu_wrapper #(
     end
 
     // Translate AXI writes to config_regs writes
-    // AXI byte-addresses → config_regs word-addresses: addr[6:2]
+    // word address is addr[6:2]
     wire axi_wr_en = s_axi_lite_awready && s_axi_lite_awvalid &&
                      s_axi_lite_wready  && s_axi_lite_wvalid;
 
@@ -170,10 +170,10 @@ module axi_nmu_wrapper #(
             core_cfg_addr  <= 0;
             core_cfg_wdata <= 0;
         end else begin
-            core_cfg_we <= 1'b0; // default: single-cycle pulse
+            core_cfg_we <= 1'b0; // default, single-cycle pulse
             if (axi_wr_en) begin
                 core_cfg_we    <= 1'b1;
-                core_cfg_addr  <= axi_awaddr[6:2]; // word-aligned
+                core_cfg_addr  <= axi_awaddr[6:2]; // word aligned
                 core_cfg_wdata <= s_axi_lite_wdata;
             end
         end
@@ -223,7 +223,7 @@ module axi_nmu_wrapper #(
                 s_axi_lite_rresp  <= 2'b00; // OKAY
 
                 case (axi_rd_word_addr)
-                    5'd0:  s_axi_lite_rdata <= 32'd0; // START (write-only)
+                    5'd0:  s_axi_lite_rdata <= 32'd0; // START (write only)
                     5'd9:  s_axi_lite_rdata <= {29'd0, core_output_valid, core_busy, done_flag}; // STATUS
                     5'd10: s_axi_lite_rdata <= {24'd0, out_rows};  // OUTPUT_COUNT
                     5'd11: s_axi_lite_rdata <= perf_total;
@@ -233,7 +233,7 @@ module axi_nmu_wrapper #(
                     5'd15: s_axi_lite_rdata <= perf_stall;
                     5'd16: s_axi_lite_rdata <= perf_zero_skip;
                     default: begin
-                        // For config registers 1-8, read from config_regs
+                        // For config registers 1..8, read from config_regs
                         core_cfg_raddr    <= axi_rd_word_addr[CFG_ADDR_WIDTH-1:0];
                         s_axi_lite_rdata  <= core_cfg_rdata;
                     end
@@ -262,7 +262,6 @@ module axi_nmu_wrapper #(
             stream_waddr        <= 0;
             stream_bias_waddr   <= 0;
         end else begin
-            // Defaults
             core_ext_weight_we <= 1'b0;
             core_ext_act_we    <= 1'b0;
             core_bias_we       <= 1'b0;
@@ -302,7 +301,7 @@ module axi_nmu_wrapper #(
         end
     end
 
-    // Output stream: rows counted here because core output_count clears after drain
+    // Output stream, rows counted here because core output_count clears after drain
     reg [ADDR_WIDTH-1:0] out_rows;
     reg                  done_flag;
     wire                 start_wr = core_cfg_we && (core_cfg_addr == 0) && core_cfg_wdata[0];

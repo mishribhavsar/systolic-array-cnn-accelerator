@@ -1,10 +1,6 @@
 `timescale 1ns / 1ps
 
-/*
- * Module: config_regs
- * Description: Runtime Configuration Registers for Systolic Array NMU.
- * Holds runtime-configurable parameters accessible via simple write interface.
- */
+// configuration registers
 module config_regs #(
     parameter ADDR_WIDTH = 4
 )(
@@ -28,7 +24,7 @@ module config_regs #(
     output wire        start_pulse,     
     output wire [15:0] bias_base_addr,
 
-    // Performance counter inputs (read-only at addresses 0x09–0x0E)
+    // Performance counter inputs (read only at addresses 0x09..0x0E)
     input  wire [31:0] perf_total_cycles,
     input  wire [31:0] perf_sram_read_count,
     input  wire [31:0] perf_sram_write_count,
@@ -58,10 +54,10 @@ module config_regs #(
                 if (cfg_addr == 0) begin
                     start_pulse_reg <= cfg_wdata[0];
                 end else if (cfg_addr < 9) begin
-                    // Only addresses 1-8 are writable
+                    // Only addresses 1..8 are writable
                     regs[cfg_addr] <= cfg_wdata;
                 end
-                // Addresses 9-14 are read-only (writes silently ignored)
+                // Addresses 9..14 are read only (writes silently ignored)
             end
         end
     end

@@ -1,10 +1,6 @@
 `timescale 1ns / 1ps
 
-// =============================================================================
-// Module:      output_collector
-// Description: Collects skewed outputs from the systolic array and de-skews
-//              them using delay chains.
-// =============================================================================
+// removes the column skew from the array outputs
 
 module output_collector #(
     parameter ARRAY_SIZE = 8,
@@ -14,11 +10,10 @@ module output_collector #(
     input  wire                                    rst_n,
     input  wire                                    drain_enable,    // enable output collection
     input  wire signed [ARRAY_SIZE*ACC_WIDTH-1:0]  psum_in_flat,   // from bottom row
-    output reg  signed [ARRAY_SIZE*ACC_WIDTH-1:0]  result_flat,    // de-skewed output row
+    output reg  signed [ARRAY_SIZE*ACC_WIDTH-1:0]  result_flat,    // deskewed output row
     output reg                                     result_valid    // pulse when result_flat is valid
 );
 
-    // 2D Array for unpacking
     wire signed [ACC_WIDTH-1:0] psum_in [0:ARRAY_SIZE-1];
     integer s;
     genvar col;
@@ -41,12 +36,10 @@ module output_collector #(
                     result_flat[(j*ACC_WIDTH) +: ACC_WIDTH] = psum_in[j];
                 end
             end else begin
-                // Pipeline stages
                 reg signed [ACC_WIDTH-1:0] shift_reg [0:DELAY-1];
                 
                 always @(posedge clk) begin
                     if (!rst_n) begin
-                        //integer s;
                         for (s = 0; s < DELAY; s = s + 1) begin
                             shift_reg[s] <= 0;
                         end
@@ -66,7 +59,6 @@ module output_collector #(
         end
     endgenerate
 
-    // result_valid logic
     // Track when the first complete row is ready
     reg [31:0] drain_cnt;
 

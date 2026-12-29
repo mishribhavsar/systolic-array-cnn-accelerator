@@ -186,7 +186,6 @@ module tb_axi_nmu;
     reg [31:0] read_data;
 
     initial begin
-        // Initialize
         rst_n   = 0;
         awaddr  = 0; awprot = 0; awvalid = 0;
         wdata   = 0; wstrb  = 0; wvalid  = 0; bready = 0;
@@ -195,7 +194,6 @@ module tb_axi_nmu;
         m_tready = 0;
         err_cnt  = 0;
 
-        // Build identity matrix test
         for (i = 0; i < N; i = i + 1) begin
             for (j = 0; j < N; j = j + 1) begin
                 mat_W[i][j] = (i == j) ? 8'sd1 : 8'sd0;

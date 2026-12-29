@@ -7,7 +7,6 @@ module baseline_multipass_fsm #(
     input  wire                    clk,
     input  wire                    rst_n,
 
-    // Start/done
     input  wire                    start,
     output reg                     done,
     output reg                     busy,
@@ -37,13 +36,13 @@ module baseline_multipass_fsm #(
     // NMU buffer control
     output reg                     buffer_swap,
 
-    // Post-processing pass control (NEW — baseline specific)
+    // Post processing pass control
     output reg                     pass_read_en,        // read from intermediate SRAM
     output reg  [ADDR_WIDTH-1:0]   pass_read_addr,      // read address for current pass row
     output reg                     pass_write_en,       // write to intermediate SRAM
     output reg  [ADDR_WIDTH-1:0]   pass_write_addr,     // write address for current pass row
-    output reg  [ADDR_WIDTH-1:0]   pass_addr,           // address for current pass row (legacy alias)
-    output reg  [2:0]              active_pass,         // which post-proc stage is active
+    output reg  [ADDR_WIDTH-1:0]   pass_addr,           // address for current pass row
+    output reg  [2:0]              active_pass,         // which post proc stage is active
                                                         // 0=none, 1=bias, 2=act, 3=quant, 4=pool
 
     // Tile tracking
@@ -73,8 +72,8 @@ module baseline_multipass_fsm #(
     reg [3:0] state, next_state;
     reg [15:0] cycle_cnt;
 
-    // Pipeline latency for each pass: 1 cycle read + 1 cycle process + 1 cycle write = 3 cycles per row
-    // But since we pipeline it, effective is ARRAY_SIZE + 2 cycles per pass
+    // 1 cycle read + 1 cycle process + 1 cycle write = 3 cycles per row
+    // the rows overlap so a pass takes ARRAY_SIZE + 2 cycles
     localparam PASS_CYCLES = ARRAY_SIZE + 2;
 
     always @(posedge clk or negedge rst_n) begin
@@ -128,7 +127,7 @@ module baseline_multipass_fsm #(
             current_tile_n   <= 0;
             current_tile_k   <= 0;
         end else begin
-            // Defaults (self-clearing signals)
+            // Defaults (self clearing signals)
             weight_load_en   <= 0;
             weight_load_done <= 0;
             act_feed_en      <= 0;
@@ -145,7 +144,6 @@ module baseline_multipass_fsm #(
             done             <= 0;
 
             case (state)
-                // ---------------------------------------------------------
                 S_IDLE: begin
                     busy <= 0;
                     cycle_cnt <= 0;

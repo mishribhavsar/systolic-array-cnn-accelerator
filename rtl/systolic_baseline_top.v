@@ -12,35 +12,35 @@ module systolic_baseline_top #(
     input  wire                                     clk,
     input  wire                                     rst_n,
 
-    // --- Configuration Write Interface ---
+    // Configuration Write Interface
     input  wire                                     cfg_we,
     input  wire [CFG_ADDR_WIDTH-1:0]                cfg_addr,
     input  wire [31:0]                              cfg_wdata,
     input  wire [CFG_ADDR_WIDTH-1:0]                cfg_raddr,
     output wire [31:0]                              cfg_rdata,
 
-    // --- External Data Load Interface ---
+    // External Data Load Interface
     input  wire [ADDR_WIDTH-1:0]                    ext_waddr,
     input  wire [ARRAY_SIZE*DATA_WIDTH-1:0]         ext_wdata,
     input  wire                                     ext_weight_we,
     input  wire                                     ext_act_we,
 
-    // --- Bias Load Interface ---
+    // Bias Load Interface
     input  wire [ADDR_WIDTH-1:0]                    bias_waddr,
     input  wire signed [ARRAY_SIZE*ACC_WIDTH-1:0]   bias_wdata,
     input  wire                                     bias_we,
 
-    // --- Output Read Interface ---
+    // Output Read Interface
     input  wire [ADDR_WIDTH-1:0]                    out_raddr,
     output wire [ARRAY_SIZE*OUTPUT_WIDTH-1:0]       out_rdata,
 
-    // --- Status ---
+    // Status
     output wire                                     busy,
     output wire                                     done,
     output wire                                     output_valid,
     output wire [ADDR_WIDTH-1:0]                    output_count,
 
-    // --- Performance Counters (directly exposed for testbench comparison) ---
+    // Performance Counters (directly exposed for testbench comparison)
     output wire [31:0]                              perf_total_cycles,
     output wire [31:0]                              perf_sram_read_count,
     output wire [31:0]                              perf_sram_write_count,
@@ -70,7 +70,7 @@ module systolic_baseline_top #(
     wire        fsm_drain_done;
     wire        fsm_buffer_swap;
 
-    // Baseline-specific FSM signals
+    // Baseline specific FSM signals
     wire        fsm_pass_read_en;
     wire [ADDR_WIDTH-1:0] fsm_pass_read_addr;
     wire        fsm_pass_write_en;
@@ -113,7 +113,7 @@ module systolic_baseline_top #(
     reg signed [ARRAY_SIZE*ACC_WIDTH-1:0] inter_rdata_reg;
     reg [ADDR_WIDTH-1:0] inter_waddr_cnt;
 
-    // Post-processing stage wires
+    // Post processing stage wires
     wire                                      bias_valid_out;
     wire signed [ARRAY_SIZE*ACC_WIDTH-1:0]    bias_data_out;
     wire                                      act_valid_out;
@@ -260,7 +260,7 @@ module systolic_baseline_top #(
         end
     end
 
-    // Inter SRAM Port A: Write
+    // Inter SRAM Port A Write
     always @(posedge clk) begin
         if (collector_result_valid) begin
             inter_sram[inter_waddr_cnt] <= collector_result;
@@ -274,7 +274,7 @@ module systolic_baseline_top #(
         end
     end
 
-    // Inter SRAM Port B: Read
+    // Inter SRAM Port B Read
     always @(posedge clk) begin
         if (fsm_pass_read_en) begin
             inter_rdata_reg <= inter_sram[fsm_pass_read_addr];
@@ -282,7 +282,7 @@ module systolic_baseline_top #(
     end
 
 
-    // --- Bias Adder (active during S_BIAS_PASS) ---
+    // Bias Adder (active during S_BIAS_PASS)
     bias_adder #(.ARRAY_SIZE(ARRAY_SIZE), .ACC_WIDTH(ACC_WIDTH)) u_bias_adder (
         .clk(clk), .rst_n(rst_n),
         .enable(fsm_active_pass == 3'd1),
@@ -293,7 +293,7 @@ module systolic_baseline_top #(
         .data_out_flat(bias_data_out)
     );
 
-    // --- Activation Unit (active during S_ACT_PASS) ---
+    // Activation Unit (active during S_ACT_PASS)
     activation_unit #(.ARRAY_SIZE(ARRAY_SIZE), .ACC_WIDTH(ACC_WIDTH)) u_activation (
         .clk(clk), .rst_n(rst_n),
         .mode(fsm_active_pass == 3'd2 ? activation_mode : 2'b00),
@@ -304,7 +304,7 @@ module systolic_baseline_top #(
         .data_out_flat(act_data_out)
     );
 
-    // --- Quantizer (active during S_QUANT_PASS) ---
+    // Quantizer (active during S_QUANT_PASS)
     quantizer #(
         .ARRAY_SIZE(ARRAY_SIZE), .ACC_WIDTH(ACC_WIDTH), .OUTPUT_WIDTH(OUTPUT_WIDTH)
     ) u_quantizer (
@@ -316,7 +316,7 @@ module systolic_baseline_top #(
         .data_out_flat(quant_data_out)
     );
 
-    // --- Pooling Unit (active during S_POOL_PASS) ---
+    // Pooling Unit (active during S_POOL_PASS)
     wire pool_valid_out;
     wire signed [(ARRAY_SIZE/2)*OUTPUT_WIDTH-1:0] pool_data_out;
     wire signed [ARRAY_SIZE*OUTPUT_WIDTH-1:0] pool_bypass_out;
